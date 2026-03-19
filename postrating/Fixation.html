@@ -1,0 +1,58 @@
+{{ load otree }}
+
+{{ block content }}
+{{ formfields}}
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fixation</title>
+    <script src="https://unpkg.com/jspsych@7.0.0"></script>
+    <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="Trial.css">
+</head>
+<body>
+
+<p style="position:absolute;top:48%;left:48%;font-size:50px;">
+    +
+</p>
+
+{{ endblock }}
+
+{% block app_styles %}
+<style>
+    .otree-timer {
+        display: none;
+    }
+
+    ._otree-content {
+        position: fixed;
+        padding: 2em;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 700px;
+        width: 1040px;
+    }
+    .debug-info {
+        display: none;
+    }
+    .col-form-label {
+        display: none;
+    }
+    .form-control {
+        display: none;
+    }
+    .controls {
+        position:absolute;
+        left: 20%;
+    }
+    mb-3 _formfield {
+        position: absolute;
+        left: 40%;
+    }
+</style>
+
+{{ endblock }}
+

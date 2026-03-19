@@ -1,0 +1,67 @@
+
+{{ block content }}
+<html lang="en">
+<body class="picture">
+    <div class="image-container">
+        <img src="{{ static image }}" class="centered-image">
+    </div>
+</body>
+
+<div style="left:65%;position:absolute;" >{{ next_button }}</div>
+
+{{ endblock }}
+{% block app_styles %}
+<style>
+
+
+    .otree-title{
+        display: none;
+    }
+    .image-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; /* Full viewport height */
+        width: 100%;
+        padding: 20px;
+    }
+
+    .centered-image {
+        /* Remove size constraints to let image show at original size */
+        max-width: 95vw; /* Only constrain if larger than viewport */
+        max-height: 95vh; /* Only constrain if taller than viewport */
+        width: auto;
+        height: auto;
+    }
+
+</style>
+{% endblock %}
+
+{{ block scripts }}
+<script>
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === '1') {
+        const possibleButtons = [
+            document.querySelector('button[type="submit"]'),
+            document.querySelector('input[type="submit"]'),
+            document.querySelector('.btn-primary'),
+            document.querySelector('.btn'),
+            document.querySelector('button'),
+            document.querySelector('a.btn'),
+            document.querySelector('[onclick]')
+        ].filter(btn => btn !== null);
+        if (possibleButtons.length > 0) {
+            possibleButtons[0].click();
+            console.log("Clicked:", possibleButtons[0]);
+        } else {
+            const form = document.querySelector('form');
+            if (form) {
+                form.submit();
+            }
+        }
+        event.preventDefault();
+    }
+});
+</script>
+{{ endblock }}

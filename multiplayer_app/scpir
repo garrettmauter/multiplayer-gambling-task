@@ -1,0 +1,33 @@
+import pydicom
+from datetime import datetime
+
+# Read the DICOM file you uploaded
+dcm = pydicom.dcmread('1_3_12_2_1107_5_2_43_166039_2025080509323722020871659.dcm')
+
+print("=== SCANNER TIMING INFORMATION ===\n")
+
+# Extract timing
+acq_date = dcm.AcquisitionDate  # Format: YYYYMMDD
+acq_time = dcm.AcquisitionTime  # Format: HHMMSS.ffffff
+
+print(f"Acquisition Date: {acq_date}")
+print(f"Acquisition Time: {acq_time}")
+
+# Convert to readable datetime
+datetime_str = f"{acq_date} {acq_time.split('.')[0]}"
+scanner_datetime = datetime.strptime(datetime_str, '%Y%m%d %H%M%S')
+
+# Convert to Unix timestamp (to match oTree timing)
+unix_timestamp = scanner_datetime.timestamp()
+
+print(f"\nScanner started at: {scanner_datetime}")
+print(f"Unix timestamp: {unix_timestamp}")
+print(f"\nTR: {dcm.RepetitionTime / 1000.0} seconds")
+print(f"Series: {dcm.SeriesDescription}")
+
+# Now compare to your oTree data
+print("\n=== NEXT STEP ===")
+print("1. Look at your oTree export CSV")
+print("2. Find the 'experiment_start_time' value for trial 1")
+print("3. Calculate: offset = {unix_timestamp} - experiment_start_time")
+print("4. Add this offset to all your behavioral event times")

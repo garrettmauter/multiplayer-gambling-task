@@ -1,0 +1,275 @@
+{{ load otree }}
+{{ block content }}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Condition</title>
+    <script src="https://unpkg.com/jspsych@7.0.0"></script>
+    <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="Trial.css">
+</head>
+<body>
+<div class='_otree-content' id='prompt'>
+    <p id='nofeedback' style=\"position:absolute;display:none;width:1440px;height:900px;><font size=\"10\">No Feedback</font></p>
+    <figure>
+        <img id='avatar_1' src= {{ static avatar }} style="position:absolute;margin-top:0px;width:71px;height:90px;top:19%;"/>
+        <figcaption id = "avatar_1fig" style="position:absolute;text-align: center;margin-top:0px;width:65px;height:80px;top:32%;"><b>{{ player.player1_name }}</b></figcaption>
+    </figure>
+    <figure>
+        <img id='avatar_2' src= {{ static avatar }} style="position:absolute;margin-top:0px;width:71px;height:90px;top:19%;"/>
+        <figcaption id = "avatar_2fig" style="position:absolute;text-align: center;margin-top:0px;width:71px;height:90px;top:32%;"><b>{{ player.player2_name }}</b></figcaption>
+    </figure>
+    <figure>
+        <img id='avatar_3' src= {{ static avatar }} style="position:absolute;margin-top:0px;width:71px;height:90px;top:19%;"/>
+        <figcaption id = "avatar_3fig" style="position:absolute;text-align: center;margin-top:0px;width:71px;height:90px;top:32%;"><b>{{ player.player3_name }}</b></figcaption>
+    </figure>
+    <img id='imgLeft' src={{ static imageLeft }} style=\"position:absolute;margin-top:318px;margin-left:98px;width:174px;height:175px;top:41%;left:69%;border-color:black;border-width:3px;border-style:solid;background-color:{{ colorLeft }};">
+    <img id='imgRight' src={{ static imageRight }} style=\"position:absolute;margin-top:318px;margin-left:416px;width:174px;height:175px;border-color:black;border-width:3px;border-style:solid;background-color:{{ colorRight }};>
+    <div id='rewardRectLeft' style=\"position:absolute;display:none;top:35.5%;left:30.8%;width:150px;height:100px;margin-top:50px;background-color:gray;border:1px solid #000;></div>
+    <div id='rewardRectRight' style=\"position:absolute;display:none;top:35.5%;left:58.5%;width:150px;height:100px;margin-top:50px;background-color:gray;border:1px solid #000;></div>
+    <p id='left_reward_text' style=\"position:absolute;margin-left:141px;float:left;margin-top:22px;font-size:30px;display:inline-block;">${{ group.reward_left_string }}</p>
+    <p id='right_reward_text' style=\"position:absolute;margin-left:520px;margin-top:25px;font-size:30px;display:inline-block;">${{ group.reward_right_string }}</p>
+</div>
+<input type="hidden" value="{{ player.chosBandit }}" id="chosBandit" name="chosBandit">
+{{ endblock }}
+
+{% block app_styles %}
+<style>
+    ._otree-content {
+        position: fixed;
+        padding: 2em;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 700px;
+        width: 1040px;
+    }
+    body {
+        margin: 0;
+        background: #ffffff; /* Set consistent background */
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+        position: relative;
+    }
+    .debug-info {
+        display: none;
+    }
+    .otree-timer {
+        display: none;
+    }
+</style>
+{{ endblock }}
+
+{% block scripts %}
+<script>
+    let choice = js_vars.chosBandit;
+    let placement = js_vars.placement
+    let playerid = js_vars.playerid
+    let others = js_vars.other_players
+    let player1Name = js_vars.partipant1Name
+    let player2Name = js_vars.partipant2Name
+    let player3Name = js_vars.partipant3Name
+    if (choice === "37") {
+        document.getElementById("imgLeft").style.borderWidth = "6px"
+    } else if (choice === "39") {
+        document.getElementById("imgRight").style.borderWidth = "6px"
+    }
+    if (placement === "1"){ // LLL
+        if (playerid === 1) {
+            document.getElementById("avatar_2").style.left = "10.2%"
+            document.getElementById("avatar_1").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "24.8%"
+            document.getElementById("avatar_2fig").style.left = "10.2%"
+            document.getElementById("avatar_1fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "24.8%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "10.2%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "24.8%"
+            document.getElementById("avatar_1fig").style.left = "10.2%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "24.8%"
+        } else if (playerid === 3) {
+            document.getElementById("avatar_1").style.left = "10.2%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_2").style.left = "24.8%"
+            document.getElementById("avatar_1fig").style.left = "10.2%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+            document.getElementById("avatar_2fig").style.left = "24.8%"
+        }
+    } else if (placement === "2") { // LLR
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "17.5%"
+            document.getElementById("avatar_2").style.left = "24.8%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "17.5%"
+            document.getElementById("avatar_2fig").style.left = "24.8%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "10.2%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "10.2%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        } else if (playerid === 3) {
+            document.getElementById("avatar_1").style.left = "10.2%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "10.2%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        }
+    } else if (placement === "3") { // LRL
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "17.5%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "24.8%"
+            document.getElementById("avatar_1fig").style.left = "17.5%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "24.8%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "10.2%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "10.2%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        } else if (playerid === 3) {
+            document.getElementById("avatar_1").style.left = "10.2%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "10.2%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        }
+    } else if (placement === "4") { // LRR
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "17.5%"
+            document.getElementById("avatar_2").style.left = "67.2%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "17.5%"
+            document.getElementById("avatar_2fig").style.left = "67.2%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "17.5%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "81.8%"
+            document.getElementById("avatar_1fig").style.left = "17.5%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "81.8%"
+        } else if (playerid === 3){
+            document.getElementById("avatar_1").style.left = "17.5%"
+            document.getElementById("avatar_2").style.left = "67.2%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "17.5%"
+            document.getElementById("avatar_2fig").style.left = "67.2%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        }
+    } else if (placement === "5") { // RLL
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "74.5%"
+            document.getElementById("avatar_2").style.left = "10.2%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "74.5%"
+            document.getElementById("avatar_2fig").style.left = "10.2%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "74.5%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "24.8%"
+            document.getElementById("avatar_1fig").style.left = "74.5%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "24.8%"
+        } else if (playerid === 3){
+            document.getElementById("avatar_1").style.left = "74.5%"
+            document.getElementById("avatar_2").style.left = "10.2%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "74.5%"
+            document.getElementById("avatar_2fig").style.left = "10.2%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        }
+    } else if (placement === "6") { // RLR
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "74.5%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "81.8%"
+            document.getElementById("avatar_1fig").style.left = "74.5%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "81.8%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "67.2%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "67.2%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        } else if (playerid === 3){
+            document.getElementById("avatar_1").style.left = "67.2%"
+            document.getElementById("avatar_2").style.left = "17.5%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "67.2%"
+            document.getElementById("avatar_2fig").style.left = "17.5%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        }
+    } else if (placement === "7") { // RRL
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "74.5%"
+            document.getElementById("avatar_2").style.left = "81.8%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "74.5%"
+            document.getElementById("avatar_2fig").style.left = "81.8%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "67.2%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "67.2%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        } else if (playerid === 3){
+            document.getElementById("avatar_1").style.left = "67.2%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "17.5%"
+            document.getElementById("avatar_1fig").style.left = "67.2%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "17.5%"
+        }
+    } else if (placement === "8") { // RRR
+        if (playerid === 1) {
+            document.getElementById("avatar_1").style.left = "74.5%"
+            document.getElementById("avatar_2").style.left = "67.2%"
+            document.getElementById("avatar_3").style.left = "81.8%"
+            document.getElementById("avatar_1fig").style.left = "74.5%"
+            document.getElementById("avatar_2fig").style.left = "67.2%"
+            document.getElementById("avatar_3fig").style.left = "81.8%"
+        } else if (playerid === 2) {
+            document.getElementById("avatar_1").style.left = "67.2%"
+            document.getElementById("avatar_2").style.left = "74.5%"
+            document.getElementById("avatar_3").style.left = "81.8%"
+            document.getElementById("avatar_1fig").style.left = "67.2%"
+            document.getElementById("avatar_2fig").style.left = "74.5%"
+            document.getElementById("avatar_3fig").style.left = "81.8%"
+        } else if (playerid === 3){
+            document.getElementById("avatar_1").style.left = "67.2%"
+            document.getElementById("avatar_2").style.left = "81.8%"
+            document.getElementById("avatar_3").style.left = "74.5%"
+            document.getElementById("avatar_1fig").style.left = "67.2%"
+            document.getElementById("avatar_2fig").style.left = "81.8%"
+            document.getElementById("avatar_3fig").style.left = "74.5%"
+        }
+    }
+    let avatar_1 = document.getElementById("avatar_1fig")
+    let avatar_2 = document.getElementById("avatar_2fig")
+    let avatar_3 = document.getElementById("avatar_3fig")
+    if (playerid === 1) {
+        avatar_1.innerHTML = "<b>You</b>"
+    } else if (playerid === 2) {
+        avatar_2.innerHTML = "<b>You</b>"
+    } else if (playerid === 3) {
+        avatar_3.innerHTML = "<b>You</b>"
+    }
+</script>
+</body>
+</html>
+{{ endblock}}

@@ -1,0 +1,145 @@
+{{ load otree }}
+{{ block content }}
+{{ formfields}}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Choice Page</title>
+    <script src="https://unpkg.com/jspsych@7.0.0"></script>
+    <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="Trial.css">
+</head>
+<body>
+<div class='_otree-content' id='prompt'>
+    <p id='nofeedback' style=\"position:absolute;display:none;width:1440px;height:900px;><font size=\"10\">No Feedback</font></p>
+    <figure>
+        <img id='avatar' src= {{ static avatar }} style="position:absolute;top:130px;left:50%;width:71px;height:90px;transform: translateX(-50%);"/>
+        <figcaption class="image-caption-text" style="position:absolute;top:32%;left:51.9%;width:71px;height:90px;display: block;transform: translateX(-50%);"><b>You</b></figcaption>
+    </figure>
+    <img id='imgLeft' src={{ static imageLeft }} style=\"position:absolute;margin-top:320px;margin-left:100px;width:170px;height:170px;top:44%;left:70%;border-color:black;border-width:3px;border-style:solid;">
+    <img id='imgRight' src={{ static imageRight }} style=\"position:absolute;margin-top:320px;margin-left:420px;width:170px;height:170px;border-color:black;border-width:3px;border-style:solid;>
+    <div id='rewardRectLeft' style=\"position:absolute;display:none;top:35.5%;left:30.8%;width:150px;height:100px;margin-top:50px;background-color:gray;border:1px solid #000;></div>
+    <div id='rewardRectRight' style=\"position:absolute;display:none;top:35.5%;left:58.5%;width:150px;height:100px;margin-top:50px;background-color:gray;border:1px solid #000;></div>
+    <div id='left_reward_text' style="position:absolute;top:78%;left:10.5%;font-size:20px;">Press LEFT arrow to select.</div>
+    <div id='right_reward_text' style="position:absolute;top:78%;left:67%;font-size:20px;">Press RIGHT arrow to select.</div>
+</div>
+
+<input type="hidden" value="0" id="chosBandit" name="chosBandit">
+<input type="hidden" name="client_stimulus_onset_time" id="id_stimulus_onset" value="">
+<input type="hidden" name="client_response_time" id="id_response_time" value="">
+<input type="hidden" name="client_reaction_time" id="id_reaction_time" value="">
+{{ endblock }}
+
+{% block app_styles %}
+<style>
+    body {
+        margin: 0;
+        background: #ffffff; /* Set consistent background */
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+        position: relative;
+    }
+    ._otree-content {
+        position: fixed;
+        padding: 2em;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 700px;
+        width: 1040px;
+    }
+    .debug-info {
+        display: none;
+    }
+    .col-form-label {
+        display: none;
+    }
+    .form-control {
+        display: none;
+    }
+    .field-client_stimulus_onset_time,
+    .field-client_response_time,
+    .field-client_reaction_time {
+        display: none !important;
+    }
+
+</style>
+{{ endblock }}
+
+{% block scripts %}
+<script>
+
+    var experimentStartTime;
+    var stimulusOnsetTime;
+    var choiceMade = false;
+    document.addEventListener('DOMContentLoaded', function() {
+        var now = performance.now();
+        if (localStorage.getItem('experimentStartTime')) {
+            experimentStartTime = parseFloat(localStorage.getItem('experimentStartTime'));
+        } else {
+            experimentStartTime = now;
+            localStorage.setItem('experimentStartTime', experimentStartTime.toString());
+        }
+        stimulusOnsetTime = now;
+        var relativeOnsetTime = (stimulusOnsetTime - experimentStartTime) / 1000;
+        document.getElementById('id_stimulus_onset').value = relativeOnsetTime.toFixed(3);
+    });
+
+    function recordTimingAndSubmit(chosBandit, choiceString) {
+        if (choiceMade) return;
+
+        var responseTime = performance.now();
+        var relativeResponseTime = (responseTime - experimentStartTime) / 1000;
+        var reactionTime = (responseTime - stimulusOnsetTime) / 1000;
+        var relativeOnsetTime = (stimulusOnsetTime - experimentStartTime) / 1000;
+        // Send timing data via oTree's live method
+        liveSend({
+            'timing_data': {
+                'stimulus_onset': relativeOnsetTime,
+                'response_time': relativeResponseTime,
+                'reaction_time': reactionTime
+            }
+        });
+        // Set choice data
+        document.getElementById("id_chosBandit").value = chosBandit;
+
+        choiceMade = true;
+
+        console.log('Sent timing data via liveSend');
+        console.log('Response at:', relativeResponseTime.toFixed(3), 'seconds');
+        console.log('Reaction time:', reactionTime.toFixed(3), 'seconds');
+
+
+        // Add delay before form submission
+        setTimeout(function() {
+            document.forms[0].submit();
+        }, 100);
+    }
+
+    function getKey() {
+        document.addEventListener('keydown', function (event) {
+            if (choiceMade) return; // Prevent multiple responses
+            const key = event.key;
+            let chosBandit
+            if (key === "ArrowLeft" || key === "2") {
+                recordTimingAndSubmit(37, "left");
+            } else if (key === "ArrowRight" || key === "3") {
+                recordTimingAndSubmit(39, "right");
+            }
+        });
+    }
+    getKey()
+    numTrialsAll = 0
+    numTrialsAll++;
+    currentProbeCond = 0
+    numTrials = 0
+    if (currentProbeCond === 0) {
+        numTrials++;
+    }
+    var select = 0;
+
+</script>
+</body>
+</html>
+{% endblock %}
+

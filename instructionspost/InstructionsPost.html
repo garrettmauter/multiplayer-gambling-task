@@ -1,0 +1,29 @@
+
+{{ block content }}
+<html lang="en">
+<body class="picture">
+
+<img src="{{ static image }}" style="height:680px;width:1326px;">
+
+</body>
+
+<div style="left:65%;position:absolute;" >{{ next_button }}</div>
+
+{{ endblock }}
+{% block app_styles %}
+<style>
+
+    .picture{
+        top:5%;
+        left:5%;
+        bottom:5%;
+        position: absolute;
+    }
+
+    .otree-title{
+        display: none;
+    }
+
+</style>
+
+{% endblock %}

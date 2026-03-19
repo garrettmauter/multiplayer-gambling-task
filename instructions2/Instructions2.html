@@ -1,0 +1,40 @@
+
+{{ block content }}
+<html lang="en">
+<body class="picture">
+
+    <div class="image-container">
+        <img src="{{ static image }}" class="centered-image">
+    </div>
+</body>
+
+<div style="left:65%;position:absolute;" >{{ next_button }}</div>
+
+{{ endblock }}
+{% block app_styles %}
+<style>
+
+    .image-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        width: 100%;
+        padding: 20px;
+    }
+
+    .centered-image {
+
+        max-width: 95vw;
+        max-height: 95vh;
+        width: auto;
+        height: auto;
+    }
+
+    .otree-title{
+        display: none;
+    }
+
+</style>
+
+{% endblock %}

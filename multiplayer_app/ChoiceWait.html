@@ -1,0 +1,100 @@
+{{ extends 'otree/WaitPage.html' }}
+{{ block content }}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Selection</title>
+    <script src="https://unpkg.com/jspsych@7.0.0"></script>
+    <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="Trial.css">
+    <div class="card-body" style>
+        <div id="_otree-server-error" class="alert alert-danger" style="display:none">
+            An error occurred.
+        </div>
+        <p class="otree-wait-page__body">Waiting for the other participants.</p>
+    </div>
+</head>
+<body>
+<div class='_otree-content' id='prompt'>
+    <p id='nofeedback' style=\"position:absolute;display:none;width:1440px;height:900px;><font size=\"10\">No Feedback</font></p>
+    <figure>
+        <img id='avatar' src= {{ static avatar }} style="position:absolute;top:130px;left:50%;width:71px;height:90px;transform: translateX(-50%);"/>
+        <figcaption id="caption" class="image-caption-text" style="position:absolute;margin-top:0px;width:71px;height:90px;top:32%;left:49%;display: block"><b>You</b></figcaption>
+    </figure>
+    <img id='imgLeft' src={{ static imageLeft }} style=\"position:absolute;margin-top:320px;margin-left:100px;width:170px;height:170px;top:44%;left:70%;border-color:black;border-width:3px;border-style:solid;">
+    <img id='imgRight' src={{ static imageRight }} style=\"position:absolute;margin-top:320px;margin-left:420px;width:170px;height:170px;border-color:black;border-width:3px;border-style:solid;>
+    <div id='rewardRectLeft' style=\"position:absolute;display:none;top:35.5%;left:30.8%;width:150px;height:100px;margin-top:50px;background-color:gray;border:1px solid #000;></div>
+    <div id='rewardRectRight' style=\"position:absolute;display:none;top:35.5%;left:58.5%;width:150px;height:100px;margin-top:50px;background-color:gray;border:1px solid #000;></div>
+    <p id='left_reward_text' style=\"position:absolute;margin-left:65px;float:left;margin-top:25px;font-size:20px;display:none;">Press LEFT arrow to select.</p>
+    <p id='right_reward_text' style=\"position:absolute;margin-left:360px;margin-top:25px;font-size:20px;display:none;">Press RIGHT arrow to select.</p>
+</div>
+<input type="hidden" value="{{ player.chosBandit }}" id="chosBandit" name="chosBandit">
+{{ endblock }}
+
+{% block app_styles %}
+<style>
+    ._otree-content {
+        position: fixed;
+        padding: 2em;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 700px;
+        width: 1040px;
+    }
+    body {
+        margin: 0;
+        background: #ffffff; /* Set consistent background */
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+        position: relative;
+        visibility: hidden;
+    }
+    body.loaded {
+        visibility: visible;
+    }
+    .debug-info {
+        display: none;
+    }
+    .card-body {
+        padding: 0.25rem;
+        margin-top:5px;
+    }
+    .otree-timer {
+        display: none;
+    }
+    .progress {
+        display: flex;
+        height: 1rem;
+        overflow: hidden;
+        font-size: .75rem;
+        background-color: #e9ecef;
+        border-radius: .25rem;
+    }
+    p {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{{ endblock }}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    document.body.classList.add('loaded');
+    });
+    let choice = js_vars.chosBandit;
+    if (choice === "37") {
+        document.getElementById("avatar").style.left = "21.5%"
+        document.getElementById("caption").style.left = "20%"
+        document.getElementById("imgLeft").style.boxShadow = "inset 0 0 0 6px #000000"
+    } else if (choice === "39") {
+        document.getElementById("avatar").style.left = "78%"
+        document.getElementById("caption").style.left = "76.5%"
+        document.getElementById("imgRight").style.boxShadow = "inset 0 0 0 6px #000000"
+    }
+select = 1
+</script>
+</body>
+</html>
+{{ endblock }}

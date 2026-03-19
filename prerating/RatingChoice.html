@@ -1,0 +1,162 @@
+{{ load otree }}
+
+{{ block content }}
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PreRating</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://unpkg.com/jspsych@7.0.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-slider-response@1.0.0"></script>
+    <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+
+<div class='_otree-content' id='prompt'>
+
+<p style="position:absolute;left:28%;font-size:30px;">How pleasant do you find this image?</p>
+<img src = {{ static image }} style=\"position:absolute;left:29%;height:190px;width:190px;margin-top:100px;margin-bottom:130px;margin-left:390px;margin-right:360px;padding-top:30px;padding-left:30px;padding-right:30px;padding-bottom:30px;background-color:{{ color }};\">
+
+{{ formfields}}
+<div>
+    <input type="submit" style="position:absolute;top:71%;left:46%;">
+</div>
+
+
+</div>
+
+{{ endblock }}
+
+{{ block app_styles }}
+<style>
+    ._otree-content {
+        position: fixed;
+        padding: 2em;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 700px;
+        width: 1040px;
+    }
+    .debug-info {
+        display: none;
+    }
+    .col-form-label {
+        display: none;
+    }
+    .form-control {
+        display: none;
+    }
+    .controls {
+        position:absolute;
+        left: 22.5%;
+    }
+    mb-3 _formfield {
+        position: absolute;
+        left: 40%;
+    }
+
+
+</style>
+
+{{ endblock }}
+
+{{ block scripts }}
+<script>
+    // NEW: Timing variables
+    var experimentStartTime;
+    var stimulusOnsetTime;
+    var responseMade = false;
+
+    // NEW: Initialize timing when page loads
+    function initializeTiming() {
+        var now = performance.now();
+
+        var storageKey = 'preRatingStartTime';
+        if (localStorage.getItem(storageKey)) {
+            experimentStartTime = parseFloat(localStorage.getItem(storageKey));
+        } else {
+            experimentStartTime = now;
+            localStorage.setItem(storageKey, experimentStartTime.toString());
+        }
+
+        stimulusOnsetTime = now;
+        var relativeOnsetTime = (stimulusOnsetTime - experimentStartTime) / 1000;
+        console.log('Pre-rating stimulus onset at:', relativeOnsetTime.toFixed(3), 'seconds');
+    }
+
+    // NEW: Record timing and send via live method
+    function recordSubmitTiming() {
+        if (responseMade) return;
+
+        var responseTime = performance.now();
+        var relativeResponseTime = (responseTime - experimentStartTime) / 1000;
+        var reactionTime = (responseTime - stimulusOnsetTime) / 1000;
+        var relativeOnsetTime = (stimulusOnsetTime - experimentStartTime) / 1000;
+
+        liveSend({
+            'timing_data': {
+                'stimulus_onset': relativeOnsetTime,
+                'response_time': relativeResponseTime,
+                'reaction_time': reactionTime
+            }
+        });
+
+        responseMade = true;
+
+        console.log('Pre-rating response at:', relativeResponseTime.toFixed(3), 'seconds');
+        console.log('Pre-rating reaction time:', reactionTime.toFixed(3), 'seconds');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // NEW: Initialize timing
+        initializeTiming();
+
+        // Your existing code unchanged
+        const selectedRadio = document.querySelector('input[type="radio"]:checked');
+        if (selectedRadio) {
+            selectedRadio.focus();
+        }
+    });
+    document.addEventListener('keydown', function(event) {
+        if (event.key === '2') {
+            const currentRadio = document.querySelector('input[type="radio"]:checked');
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            if (currentRadio && allRadios.length > 0) {
+                const currentIndex = Array.from(allRadios).indexOf(currentRadio);
+                const newIndex = Math.max(0, currentIndex - 1);
+                allRadios.forEach(radio => radio.checked = false);
+                allRadios[newIndex].checked = true;
+                allRadios[newIndex].focus();
+            }
+            event.preventDefault();
+        } else if (event.key === '3') {
+            const currentRadio = document.querySelector('input[type="radio"]:checked');
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            if (currentRadio && allRadios.length > 0) {
+                const currentIndex = Array.from(allRadios).indexOf(currentRadio);
+                const newIndex = Math.min(allRadios.length - 1, currentIndex + 1);
+                allRadios.forEach(radio => radio.checked = false);
+                allRadios[newIndex].checked = true;
+                allRadios[newIndex].focus();
+            }
+            event.preventDefault();
+
+        } else if (event.key === '1' || event.key === 'Enter') {  // Now handles both '1' and 'Enter'
+            // NEW: Record timing when key '1' is pressed
+            recordSubmitTiming();
+
+            const submitInput = document.querySelector('input[type="submit"]');
+            if (submitInput) {
+                submitInput.click();
+            }
+            event.preventDefault();
+        }
+    });
+</script>
+{{ endblock }}
